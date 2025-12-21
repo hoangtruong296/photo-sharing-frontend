@@ -1,27 +1,21 @@
 import React from "react";
-import { AppBar, Toolbar, Typography, Box } from "@mui/material";
-import { useLocation, useParams } from "react-router-dom";
-import models from "../../modelData/models";
+import { AppBar, Toolbar, Typography, Button } from "@mui/material";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./styles.css";
 
-function TopBar() {
+function TopBar({ user, onLogout, onAddPhoto }) {
   const location = useLocation();
-  const { userId } = useParams();
 
   let rightText = "";
 
-  if (location.pathname.startsWith("/users/") && userId) {
-    const user = models.userModel(userId);
-    if (user) {
-      rightText = `${user.first_name} ${user.last_name}`;
+  if (user) {
+    if (location.pathname === "/users") {
+      rightText = "User List";
+    } else if (location.pathname.startsWith("/photos/")) {
+      rightText = "Photos";
+    } else if (location.pathname.startsWith("/users/") || location.pathname.startsWith("/")) {
+      rightText = "Hi " + user.first_name;
     }
-  } else if (location.pathname.startsWith("/photos/") && userId) {
-    const user = models.userModel(userId);
-    if (user) {
-      rightText = `Photos of ${user.first_name} ${user.last_name}`;
-    }
-  } else if (location.pathname === "/users") {
-    rightText = "User List";
   }
 
   return (
@@ -33,14 +27,29 @@ function TopBar() {
           alignItems: "center",
         }}
       >
-        
+        {/* Left */}
         <Typography variant="h6" color="inherit">
-          Hoàng
+          Hoàng's Website
         </Typography>
 
+        {/* Center */}
         <Typography variant="h6" color="inherit">
-          {rightText}
+          {user ? rightText : "Please Login"}
         </Typography>
+
+        {/* Right */}
+        {user && (
+          <>
+            <Button color="inherit" onClick={onAddPhoto}>
+              Upload Photo
+            </Button>
+
+            <Button color="inherit" onClick={onLogout}>
+              Logout
+            </Button>
+          </>
+          
+        )}
       </Toolbar>
     </AppBar>
   );
