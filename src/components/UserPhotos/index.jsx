@@ -13,11 +13,11 @@ import { useParams, Link } from "react-router-dom";
 import fetchModel from "../../lib/fetchModelData"; 
 import "./styles.css";
 
-function UserPhotos(reloadFlag) {
+function UserPhotos({currentUser, reloadFlag}) {
   const { userId } = useParams();
   const [photos, setPhotos] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [commentText, setCommentText] = useState({})
+  const [commentText, setCommentText] = useState({});
   useEffect(() => {
     async function loadPhotos() {
       try {
@@ -30,9 +30,8 @@ function UserPhotos(reloadFlag) {
         setLoading(false);
       }
     }
-
     loadPhotos();
-  }, [userId, reloadFlag]);
+  }, [userId, currentUser, reloadFlag]);
 
   async function handleComment(photoId) {
     const text = commentText[photoId];
@@ -64,6 +63,43 @@ function UserPhotos(reloadFlag) {
     return <Typography>No photos found for this user.</Typography>;
   }
 
+  async function handleDeletePhoto(photoId) {
+    const res = await fetch(`http://localhost:8081/api/photo/${photoId}`, {
+      method: "DELETE",
+      credentials: "include"
+    });
+    const msg = await res.json();
+    if(!res.ok){
+      alert(msg.error);
+      return;
+    }
+    alert(msg.message);
+    const updated = await fetchModel(`http://localhost:8081/api/photo/photosOfUser/${userId}`);
+    setPhotos(updated);
+  }
+
+  async function handleDeleteComment(photoId, commentId){
+    try {
+      const res = await fetch(`http://localhost:8081/api/photo/${photoId}/comment/${commentId}`,
+        {
+          method: "DELETE",
+          credentials: "include"
+        }
+      );
+      const msg = await res.json();
+      if(!res.ok){
+        alert(msg.error);
+        return;
+      }
+      alert(msg.message); 
+      const updated = await fetchModel(`http://localhost:8081/api/photo/photosOfUser/${userId}`);
+      setPhotos(updated); 
+    } catch (e){
+      console.log("error");
+      alert("Server error.");
+    }
+  }
+
   return (
     <div className="user-photos-container">
       {photos.map((photo) => (
@@ -77,7 +113,9 @@ function UserPhotos(reloadFlag) {
               maxWidth: 600,
             }}
           />
-
+          {photo.user_id === currentUser._id && (
+            <Button onClick={() => handleDeletePhoto(photo._id)}>Delete</Button>
+          )}
           <CardContent>
             <Typography variant="body2">
               Uploaded: {new Date(photo.date_time).toLocaleString()}
@@ -103,8 +141,11 @@ function UserPhotos(reloadFlag) {
                       </strong>{" "}
                       ({new Date(comment.date_time).toLocaleString()}):
                     </Typography>
-
+                    
                     <Typography variant="body2">{comment.comment}</Typography>
+                    {comment.user._id === currentUser._id && (
+                      <Button onClick={() => handleDeleteComment(photo._id, comment._id)}>Delete</Button>
+                    )}
                   </Box>
                 ))}
               </Box>

@@ -1,9 +1,9 @@
 import React from "react";
 import { AppBar, Toolbar, Typography, Button } from "@mui/material";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import "./styles.css";
 
-function TopBar({ user, onLogout, onAddPhoto }) {
+function TopBar({ user, onLogout, onAddPhoto, onShowEdit }) {
   const location = useLocation();
 
   let rightText = "";
@@ -28,7 +28,7 @@ function TopBar({ user, onLogout, onAddPhoto }) {
         }}
       >
         {/* Left */}
-        <Typography variant="h6" color="inherit">
+        <Typography variant="h6" color="inherit"> 
           Hoàng's Website
         </Typography>
 
@@ -44,11 +44,14 @@ function TopBar({ user, onLogout, onAddPhoto }) {
               Upload Photo
             </Button>
 
+            <Button color="inherit" onClick={onShowEdit}>
+              Profile
+            </Button>
+
             <Button color="inherit" onClick={onLogout}>
               Logout
             </Button>
           </>
-          
         )}
       </Toolbar>
     </AppBar>
